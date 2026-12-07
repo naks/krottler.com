@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Familjen Krottler</title>
+<meta name="robots" content="noindex">
+<script>
+// Gamla adresser från Axels WordPress-blogg under krottler.com/axel/ flyttas till axel.krottler.com.
+// Listan kommer från docs/redirects.md i naks/axel.krottler.com.
+(function () {
+  var NY = "https://axel.krottler.com";
+  var p = location.pathname, i = p.indexOf("/axel");
+  if (i === -1 || (p.length > i + 5 && p.charAt(i + 5) !== "/")) return;
+  var rest = p.slice(i + 5).replace(/^\/+/, "");           // det som kommer efter /axel/
+  var undantag = { "": "/", "blog/": "/", "now/": "/now/", "contact/": "/about/", "feed/": "/rss.xml" };
+  var mal;
+  if (rest in undantag) mal = undantag[rest];
+  else if (/^\d{4}\/\d{2}\/[^/]+\/?$/.test(rest)) mal = "/" + rest.replace(/\/?$/, "/"); // inlägg behåller sin väg
+  else mal = "/";                                           // kategorier, taggar, ?p= m.m.
+  location.replace(NY + mal);
+})();
+</script>
+<style>body{font:17px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f7f3ea;color:#2a2420}a{color:#3f7d58}</style>
+</head>
+<body><p>Sidan finns inte längre. <a href="/">Till familjen Krottler</a></p></body>
+</html>
