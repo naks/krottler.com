@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Familjen Krottler</title>
+<meta name="description" content="Familjen Krottler – fem grenar på samma träd.">
+<style>
+:root{--bark:#5b4636;--leaf:#3f7d58;--leaf2:#9cc58a;--bg:#f7f3ea;--ink:#2a2420;--card:#fffdf7}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#fffaf0,var(--bg));color:var(--ink);font:17px/1.5 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center}
+header{text-align:center;padding:2.5rem 1rem .5rem}
+h1{font-size:clamp(2rem,6vw,3.2rem);margin:0;letter-spacing:-.02em}
+header p{margin:.3rem 0 0;color:#6d6257}
+.tree{position:relative;width:min(720px,94vw);margin:1rem auto 0}
+.tree svg{display:block;width:100%;height:auto}
+.gen{display:flex;justify-content:center;gap:clamp(.75rem,4vw,2.5rem);position:relative;z-index:1}
+.gen+.gen{margin-top:3.2rem}
+.p{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.35rem;width:6.5rem;text-align:center}
+.p .av{width:4.6rem;height:4.6rem;border-radius:50%;display:grid;place-items:center;font-size:1.7rem;font-weight:700;color:#fff;background:var(--c);box-shadow:0 0 0 5px var(--leaf2),0 6px 14px #0002;transition:transform .2s}
+.p:hover .av,.p:focus-visible .av{transform:translateY(-4px) rotate(-4deg)}
+.p .namn{font-weight:650}.p .roll{font-size:.8rem;color:#7a6e63;margin-top:-.3rem}
+.lines{position:absolute;inset:0;pointer-events:none}
+.card{position:fixed;inset:auto 0 0 0;margin:auto;width:min(420px,92vw);bottom:1.5rem;background:var(--card);border-radius:18px;padding:1.1rem 1.3rem;box-shadow:0 18px 40px #0003;transform:translateY(140%);transition:transform .35s cubic-bezier(.2,1.2,.4,1);z-index:5}
+.card.open{transform:none}
+.card h2{margin:0;font-size:1.2rem}.card .adr{font-size:1.15rem;margin:.4rem 0 .8rem;word-break:break-all}
+.card .knappar{display:flex;gap:.6rem;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;padding:.55rem 1rem;border-radius:999px;background:var(--leaf);color:#fff;font-weight:600}
+.btn.sek{background:#e9e2d3;color:var(--ink)}
+.stang{all:unset;cursor:pointer;position:absolute;top:.4rem;right:.9rem;font-size:1.4rem;color:#8a7d70}
+.alla{margin:2.8rem 0 1rem;text-align:center}
+.alla .btn{font-size:1.05rem;padding:.8rem 1.4rem}
+.alla small{display:block;color:#7a6e63;margin-top:.5rem}
+footer{margin:auto 0 1.5rem;color:#9a8e82;font-size:.8rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Familjen Krottler</h1>
+  <p>Fem grenar på samma träd. Klicka på någon för att få deras adress.</p>
+</header>
+
+<section class="tree" id="tree">
+  <svg class="lines" id="lines" aria-hidden="true"></svg>
+  <div class="gen" id="gen0"></div>
+  <div class="gen" id="gen1"></div>
+</section>
+
+<div class="alla">
+  <button class="btn" id="allaBtn">🌳 Mejla hela trädet</button>
+  <small>Ett mejl, fem inkorgar.</small>
+</div>
+
+<div class="card" id="card" role="dialog" aria-live="polite">
+  <button class="stang" id="stang" aria-label="Stäng">×</button>
+  <h2 id="cNamn"></h2>
+  <div class="adr" id="cAdr"></div>
+  <div class="knappar">
+    <a class="btn" id="cMejla" href="#">Skriv ett mejl</a>
+    <button class="btn sek" id="cKopiera">Kopiera</button>
+  </div>
+</div>
+
+<footer>krottler.com</footer>
+
+<script>
+// Adresserna är <förnamn>@krottler.com tills annat bestämts.
+const D = "krottler.com";
+const familj = [
+  { id:"bengt", namn:"Bengt", roll:"Pappa",  u:"bengt",  gen:0, farg:"#5b4636" },
+  { id:"brita", namn:"Brita", roll:"Mamma",  u:"brita",  gen:0, farg:"#a0583c" }, // GISSNING: adressen brita@
+  { id:"axel",  namn:"Axel",  roll:"Äldst",  u:"axel",   gen:1, farg:"#3f7d58" },
+  { id:"ebba",  namn:"Ebba",  roll:"Mitten", u:"ebba",   gen:1, farg:"#c08a2e" },
+  { id:"gustaf",namn:"Gustaf",roll:"Yngst", u:"gustaf", gen:1, farg:"#3b6c9a" },
+];
+const alla = "all";
+
+const adr = u => u + "@" + D;
+for (const p of familj) {
+  const b = document.createElement("button");
+  b.className = "p"; b.id = "p-" + p.id; b.style.setProperty("--c", p.farg);
+  b.innerHTML = `<span class="av">${p.namn[0]}</span><span class="namn">${p.namn}</span><span class="roll">${p.roll}</span>`;
+  b.onclick = () => visa(p.namn, adr(p.u));
+  document.getElementById("gen" + p.gen).appendChild(b);
+}
+document.getElementById("allaBtn").onclick = () => visa("Hela familjen", adr(alla));
+
+const card = document.getElementById("card");
+function visa(namn, a) {
+  document.getElementById("cNamn").textContent = namn;
+  document.getElementById("cAdr").textContent = a;
+  document.getElementById("cMejla").href = "mailto:" + a;
+  const k = document.getElementById("cKopiera"); k.textContent = "Kopiera";
+  k.onclick = () => navigator.clipboard.writeText(a).then(() => k.textContent = "Kopierad ✓");
+  card.classList.add("open");
+}
+document.getElementById("stang").onclick = () => card.classList.remove("open");
+document.addEventListener("keydown", e => e.key === "Escape" && card.classList.remove("open"));
+
+// Rita grenar mellan föräldrar och barn
+function grenar() {
+  const svg = document.getElementById("lines"), t = document.getElementById("tree").getBoundingClientRect();
+  svg.setAttribute("viewBox", `0 0 ${t.width} ${t.height}`); svg.innerHTML = "";
+  const mitt = el => { const r = el.querySelector(".av").getBoundingClientRect(); return [r.left - t.left + r.width/2, r.top - t.top + r.height/2, r.height/2]; };
+  const fo = familj.filter(p => p.gen === 0).map(p => mitt(document.getElementById("p-" + p.id)));
+  const ba = familj.filter(p => p.gen === 1).map(p => mitt(document.getElementById("p-" + p.id)));
+  const mx = fo.reduce((s, f) => s + f[0], 0) / fo.length, my = fo[0][1];
+  const yMid = (my + ba[0][1]) / 2;
+  let d = `M${fo[0][0]},${my} L${fo[fo.length-1][0]},${my} M${mx},${my} L${mx},${yMid}`;
+  for (const [x, y, r] of ba) d += ` M${mx},${yMid} C${mx},${yMid + 20} ${x},${yMid - 10} ${x},${y - r - 6}`;
+  svg.innerHTML = `<path d="${d}" fill="none" stroke="#5b4636" stroke-width="5" stroke-linecap="round"/>`;
+}
+addEventListener("resize", grenar); addEventListener("load", grenar);
+</script>
+</body>
+</html>
